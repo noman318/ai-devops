@@ -2,7 +2,7 @@
 
 `vm-health.sh` is a Bash script that reports the health of a Linux or macOS virtual machine. It checks CPU, memory, and root-filesystem utilization against a fixed `60%` threshold.
 
-The instance is considered **healthy** only when all three utilization values are at least `60%`. This script is intended for VM image or deployment checks where resource usage above the threshold indicates a usable, populated instance.
+The instance is considered **healthy** only when all three utilization values are below `60%`. An instance is unhealthy when any metric reaches or exceeds `60%`.
 
 ## Prerequisites
 
@@ -91,16 +91,16 @@ healthy
 With `explain`, the script prints the overall state and each measured value:
 
 ```text
-Instance state: unhealthy
-CPU utilization: 12.34% (below the 60% threshold)
-Memory utilization: 68.20% (meets the 60% threshold)
-Root disk utilization: 75% (meets the 60% threshold)
+Instance state: healthy
+CPU utilization: 12.34% (meets the 60% threshold)
+Memory utilization: 28.20% (meets the 60% threshold)
+Root disk utilization: 25% (meets the 60% threshold)
 ```
 
 The detailed output shows whether each metric is:
 
-- `meets`: utilization is greater than or equal to `60%`
-- `below`: utilization is less than `60%`
+- `meets`: utilization is less than `60%`
+- `above`: utilization is greater than or equal to `60%`
 
 ## Health Logic
 
@@ -108,14 +108,14 @@ The script uses these checks:
 
 | Metric | Healthy condition |
 | --- | --- |
-| CPU | CPU utilization >= 60% |
-| Memory | Memory utilization >= 60% |
-| Root disk | Root-filesystem utilization >= 60% |
+| CPU | CPU utilization < 60% |
+| Memory | Memory utilization < 60% |
+| Root disk | Root-filesystem utilization < 60% |
 
 An instance is healthy only when all conditions are true:
 
 ```text
-healthy = CPU >= 60 AND Memory >= 60 AND Disk >= 60
+healthy = CPU < 60 AND Memory < 60 AND Disk < 60
 ```
 
 The threshold is currently hard-coded in the script:
@@ -181,9 +181,9 @@ Possible output:
 
 ```text
 Instance state: unhealthy
-CPU utilization: 21.43% (below the 60% threshold)
-Memory utilization: 72.10% (meets the 60% threshold)
-Root disk utilization: 81% (meets the 60% threshold)
+CPU utilization: 21.43% (meets the 60% threshold)
+Memory utilization: 72.10% (above the 60% threshold)
+Root disk utilization: 81% (above the 60% threshold)
 ```
 
 ### Use in a shell condition

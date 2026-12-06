@@ -131,9 +131,9 @@ if [[ ! $disk_percent =~ ^[0-9]+$ ]]; then
     exit 1
 fi
 
-cpu_healthy=$(awk -v value="$cpu_percent" -v limit="$threshold" 'BEGIN { print (value >= limit) ? 1 : 0 }')
-memory_healthy=$(awk -v value="$memory_percent" -v limit="$threshold" 'BEGIN { print (value >= limit) ? 1 : 0 }')
-disk_healthy=$(( disk_percent >= threshold ? 1 : 0 ))
+cpu_healthy=$(awk -v value="$cpu_percent" -v limit="$threshold" 'BEGIN { print (value < limit) ? 1 : 0 }')
+memory_healthy=$(awk -v value="$memory_percent" -v limit="$threshold" 'BEGIN { print (value < limit) ? 1 : 0 }')
+disk_healthy=$(( disk_percent < threshold ? 1 : 0 ))
 
 if (( cpu_healthy && memory_healthy && disk_healthy )); then
     state=healthy
@@ -143,9 +143,9 @@ fi
 
 if [[ $explain == true ]]; then
     printf 'Instance state: %s\n' "$state"
-    cpu_result=below
-    memory_result=below
-    disk_result=below
+    cpu_result=above
+    memory_result=above
+    disk_result=above
     (( cpu_healthy )) && cpu_result=meets
     (( memory_healthy )) && memory_result=meets
     (( disk_healthy )) && disk_result=meets
